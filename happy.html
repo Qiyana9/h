@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>울지마요, 길드장!! - 공식 캐릭터 도감</title>
+    <style>
+        :root {
+            --bg: #f0f4f8;
+            --card-bg: #ffffff;
+            --text-main: #2d3436;
+            --text-sub: #636e72;
+            --accent: #0984e3;
+            --S-rank: #d63031;
+            --A-rank: #fdcb6e;
+            --B-rank: #00b894;
+            --C-rank: #0984e3;
+            --F-rank: #b2bec3;
+            --unawakened: #6c5ce7; /* 미각성 전용 색상 */
+        }
+
+        body {
+            font-family: 'Pretendard', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0; padding: 0;
+            line-height: 1.6;
+        }
+
+        header {
+            text-align: center;
+            padding: 70px 20px;
+            background: #fff;
+            border-bottom: 1px solid #dfe6e9;
+        }
+
+        h1 { margin: 0; font-size: 3rem; color: var(--accent); letter-spacing: -2px; }
+        .guide-text { color: var(--text-sub); margin-top: 10px; font-weight: 500; }
+
+        .container { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+
+        /* 길드 섹션 */
+        .guild-block { margin-bottom: 80px; }
+        .guild-header {
+            border-left: 6px solid var(--accent);
+            padding-left: 20px;
+            margin-bottom: 30px;
+        }
+        .guild-title { font-size: 2rem; font-weight: 800; color: #000; }
+        .guild-info { color: var(--text-sub); font-size: 1.1rem; margin-top: 5px; }
+
+        /* 캐릭터 그리드 */
+        .char-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 30px;
+        }
+
+        .char-card {
+            background: var(--card-bg);
+            border-radius: 25px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        .char-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 20px 30px rgba(0,0,0,0.1);
+        }
+
+        .img-box {
+            width: 140px; height: 140px;
+            margin: 0 auto 20px;
+            border-radius: 40px;
+            overflow: hidden;
+            background: #f1f2f6;
+            border: 2px solid #eee;
+        }
+
+        .img-box img { width: 100%; height: 100%; object-fit: cover; }
+
+        .char-name { font-size: 1.3rem; font-weight: 700; margin-bottom: 8px; }
+        .rank-badge {
+            padding: 4px 15px; border-radius: 12px; font-size: 0.85rem;
+            font-weight: 800; color: #fff; text-transform: uppercase;
+        }
+
+        /* 모달 */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(45, 52, 54, 0.6); z-index: 1000; backdrop-filter: blur(10px);
+            align-items: center; justify-content: center;
+        }
+
+        .modal-content {
+            background: #fff; width: 90%; max-width: 550px; padding: 40px;
+            border-radius: 35px; position: relative; animation: zoomIn 0.3s ease;
+        }
+
+        @keyframes zoomIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+        .close-btn { position: absolute; top: 25px; right: 30px; font-size: 2rem; cursor: pointer; color: #b2bec3; }
+
+        .modal-header { text-align: center; margin-bottom: 30px; }
+        .modal-photo { width: 160px; height: 160px; border-radius: 50px; object-fit: cover; margin-bottom: 15px; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        
+        .modal-info-section { background: #f8f9fa; padding: 20px; border-radius: 20px; margin-top: 20px; }
+        .info-label { font-weight: 800; color: var(--accent); font-size: 0.9rem; margin-bottom: 5px; display: block; }
+        .info-text { font-size: 0.95rem; margin-bottom: 15px; display: block; }
+        
+        .quote-tag {
+            display: block; text-align: center; margin-top: 25px;
+            padding: 15px; background: var(--accent); color: #fff;
+            border-radius: 15px; font-style: italic; font-weight: 500;
+        }
+
+        /* 랭크 색상 매칭 */
+        .rank-S { background: var(--S-rank); }
+        .rank-A { background: var(--A-rank); }
+        .rank-B { background: var(--B-rank); }
+        .rank-C { background: var(--C-rank); }
+        .rank-F { background: var(--F-rank); }
+        .rank-미각성 { background: var(--unawakened); }
+        .rank-일반 { background: #636e72; }
+
+        footer { text-align: center; padding: 100px 0; color: var(--text-sub); font-weight: 500; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>✨ 울지마요, 길드장!!</h1>
+    <p class="guide-text">캐릭터를 클릭하여 숨겨진 성격과 프로필을 확인하세요.</p>
+</header>
+
+<div class="container" id="main-app"></div>
+
+<div id="charModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <div id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    const database = [
+        {
+            guild: "🐾 회고 길드",
+            desc: "자유로운 분위기지만, 사실 길드장의 눈물 한 방에 세상이 뒤집히는 최강자들의 집단. 일명 미친개 길드.",
+            members: [
+                { 
+                    name: "윤효정", age: 24, rank: "미각성", photo: "https://51qyi.org/윤효정_01.webp", 
+                    power: "없음 (연기력과 직관)", 
+                    personality: { // 윤효정만 이중 성격
+                        public: "은발 적안의 냉혈한 S급 길드장. 누구에게도 곁을 주지 않는 철의 여인.",
+                        private: "실상은 세상에서 제일가는 겁쟁이이자 울보. 길드원들의 과보호를 받는 중."
+                    },
+                    quote: "제발 싸우지 마... 흐아앙!!"
+                },
+                { name: "강무식", age: 36, rank: "S", photo: "https://51qyi.org/강무식_01.webp", power: "초자력", personality: "전투를 즐기는 호쾌한 성격.", quote: "누구야? 먼저 박살날 녀석이!" },
+                { name: "홍라연", age: 20, rank: "S", photo: "https://51qyi.org/홍라연_01.webp", power: "업화 (지옥불)", personality: "게임 오타쿠. 마이페이스적이고 낙천적.", quote: "어? 벌써 쓰러진거야? 재미없어!" },
+                { name: "한유설", age: 33, rank: "S", photo: "https://51qyi.org/한유설_01.webp", power: "다이스 (버프/디버프 조작)", personality: "과묵하고 진지하며 승부사 기질이 다분한 성격.", quote: "...울면 손해라고 했을 텐데." }
+            ]
+        },
+        {
+            guild: "🏢 헌터관리국",
+            desc: "국가 공인 기관. 헌터들의 활동을 체계적으로 관리하고 시민을 보호합니다.",
+            members: [
+                { name: "정태건", age: 40, rank: "S", photo: "https://51qyi.org/정태건_01.webp", power: "결속 (공간 고정)", personality: "냉정하고 이성적이며 원칙을 중요하게 생각하는 완벽주의 국장.", quote: "관리국이 있는 한 무법지대는 없다." },
+                { name: "서미연", age: 40, rank: "A", photo: "https://51qyi.org/서미연_01.webp", power: "시뮬레이션(계산)", personality: "냉철한 분석가. 차갑고 까칠하지만 시민 안전을 최우선으로 함.", quote: "확률은 0%가 아닙니다." },
+                { name: "송하경", age: 27, rank: "B", photo: "https://51qyi.org/송하경_01.webp", power: "광속도약(가속)", personality: "매우 활발하고 아이들을 좋아하는 영웅의 표본..", quote: "웃으세요! 제가 왔으니까요!" },
+                { name: "김연주", age: 29, rank: "미각성", photo: "https://51qyi.org/김연주_01.webp", power: "없음 (행정)", personality: "사고뭉치 헌터들의 뒷수습에 도가 튼 생존형 인재.", quote: "제발... 서류 작성 좀 제때 해 주세요." }
+            ]
+        },
+        {
+            guild: "⚔️ 아수라 길드",
+            desc: "실력 지상주의. 길드의 이득을 우선.",
+            members: [
+                { name: "백서아", age: 38, rank: "S", photo: "https://51qyi.org/백서아_01.webp", power: "재현 (능력 복제)", personality: "철저히 계산적이며 길드의 이익을 위해 냉혹함.", quote: "가짜가 진수를 이기는 법이지." },
+                { name: "도윤석", age: 41, rank: "A", photo: "https://51qyi.org/도윤석_01.webp", power: "중첩강화(공격 방어 중첩)", personality: "매우 엄격하고 고지식한 전형적인 교관 스타일.", quote: "훈련에서 흘린 땀이 전장에서의 피가 된다." },
+                { name: "민하루", age: 26, rank: "C", photo: "https://51qyi.org/민하루_01.webp", power: "분할 (잔상)", personality: "전투를 놀이처럼 즐기는 장난기 많고 낙천적인 성격. 진지한 분위기를 견디지 못하는 자유로운 영혼.", quote: "나 여기 있지롱~ 메롱!" },
+                { name: "차유리", age: 34, rank: "B", photo: "https://51qyi.org/차유리_01.webp", power: "부식", personality: "말수가 적고 감정 표현이 거의 없는 무심한 성격..", quote: "만지지 마... 망가져." }
+            ]
+        },
+        {
+            guild: "🕊️ 화이트 길드",
+            desc: "길드장 사망 후, 비극을 딛고 다시 일어서는 헌터들의 쉼터이자 마지막 보루.",
+            members: [
+                { name: "이서현", age: 35, rank: "A", photo: "https://51qyi.org/이서현_01.webp", power: "체크메이트(체스말 실체화)", personality: "고결하고 의지가 강하며 책임감이 매우 강함.", quote: "우리는 다시 일어설 것입니다." },
+                { name: "강민재", age: 32, rank: "B", photo: "https://51qyi.org/강민재_01.webp", power: "방호전개(광역 방어)", personality: "성실하고 고지식하며 동료를 지키는 데 진심임.", quote: "제 뒤에 있으면 누구도 다치지 않아요." },
+                { name: "윤아린", age: 26, rank: "B", photo: "https://51qyi.org/윤아린_01.webp", power: "정화(상태이상 오염 제거)", personality: "다정다감하고 따뜻하며 치유를 우선시하는 성격.", quote: "치료보다 안정이 우선이에요!" }
+            ]
+        }
+    ];
+
+    const app = document.getElementById('main-app');
+
+    database.forEach(group => {
+        const section = document.createElement('div');
+        section.className = 'guild-block';
+        section.innerHTML = `
+            <div class="guild-header">
+                <div class="guild-title">${group.guild}</div>
+                <div class="guild-info">${group.desc}</div>
+            </div>
+            <div class="char-grid"></div>
+        `;
+
+        const grid = section.querySelector('.char-grid');
+        group.members.forEach(m => {
+            const card = document.createElement('div');
+            card.className = 'char-card';
+            card.onclick = () => openModal(m, group.guild);
+            card.innerHTML = `
+                <div class="img-box"><img src="${m.photo}"></div>
+                <div class="char-name">${m.name}</div>
+                <span class="rank-badge rank-${m.rank}">${m.rank} ${m.rank === '일반' || m.rank === '미각성' ? '' : '급'}</span>
+            `;
+            grid.appendChild(card);
+        });
+        app.appendChild(section);
+    });
+
+    function openModal(m, gName) {
+        const body = document.getElementById('modalBody');
+        let personalityHtml = '';
+
+        if (m.name === "윤효정") { // 윤효정일 경우에만 이중 성격 표시
+            personalityHtml = `
+                <span class="info-label">대외적 성격 (External)</span>
+                <span class="info-text">${m.personality.public}</span>
+                
+                <span class="info-label">실제 성격 (Internal)</span>
+                <span class="info-text">${m.personality.private}</span>
+            `;
+        } else { // 그 외 캐릭터는 일반 성격 표시
+            personalityHtml = `
+                <span class="info-label">성격</span>
+                <span class="info-text">${m.personality}</span>
+            `;
+        }
+
+        body.innerHTML = `
+            <div class="modal-header">
+                <img src="${m.photo}" class="modal-photo">
+                <div style="font-size:1.8rem; font-weight:800">${m.name} (${m.age})</div>
+                <div style="color:var(--accent); font-weight:600">${gName}</div>
+            </div>
+            <div class="modal-info-section">
+                <span class="info-label">보유 능력</span>
+                <span class="info-text">${m.power}</span>
+                
+                ${personalityHtml} </div>
+            <div class="quote-tag">"${m.quote}"</div>
+        `;
+        document.getElementById('charModal').style.display = 'flex';
+    }
+
+    function closeModal() { document.getElementById('charModal').style.display = 'none'; }
+    window.onclick = (e) => { if(e.target.className === 'modal') closeModal(); }
+</script>
+
+<footer>
+    <p>&copy; 2026 울지마요, 길드장!! Character Archive</p>
+</footer>
+
+</body>
+</html>
